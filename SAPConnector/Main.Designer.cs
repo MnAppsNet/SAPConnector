@@ -29,6 +29,7 @@ namespace SAPConnector
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Main));
             this.description = new System.Windows.Forms.ComboBox();
             this.label_host = new System.Windows.Forms.Label();
@@ -57,6 +58,11 @@ namespace SAPConnector
             this.label_process = new System.Windows.Forms.Label();
             this.process = new System.Windows.Forms.TextBox();
             this.button_execute = new System.Windows.Forms.Button();
+            this.button_menu = new System.Windows.Forms.Button();
+            this.menu = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.menu_export = new System.Windows.Forms.ToolStripMenuItem();
+            this.menu_import = new System.Windows.Forms.ToolStripMenuItem();
+            this.menu.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.instance)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.client)).BeginInit();
             this.SuspendLayout();
@@ -67,7 +73,7 @@ namespace SAPConnector
             this.description.FormattingEnabled = true;
             this.description.Location = new System.Drawing.Point(10, 14);
             this.description.Name = "description";
-            this.description.Size = new System.Drawing.Size(234, 24);
+            this.description.Size = new System.Drawing.Size(199, 24);
             this.description.TabIndex = 0;
             this.description.Text = "Connection Name...";
             this.description.SelectedIndexChanged += new System.EventHandler(this.dropdown_connection_SelectedIndexChanged);
@@ -234,6 +240,7 @@ namespace SAPConnector
             this.checkbox_save_password.TabIndex = 15;
             this.checkbox_save_password.Text = "Save Password [Not Secure]";
             this.checkbox_save_password.UseVisualStyleBackColor = true;
+            this.checkbox_save_password.CheckedChanged += new System.EventHandler(this.textbox_value_changed);
             // 
             // button_connect
             // 
@@ -364,12 +371,48 @@ namespace SAPConnector
             this.button_execute.UseVisualStyleBackColor = false;
             this.button_execute.Click += new System.EventHandler(this.button_execute_Click);
             // 
+            // button_menu
+            // 
+            this.button_menu.BackColor = System.Drawing.SystemColors.GradientInactiveCaption;
+            this.button_menu.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.button_menu.Font = new System.Drawing.Font("Arial", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(161)));
+            this.button_menu.Location = new System.Drawing.Point(215, 12);
+            this.button_menu.Name = "button_menu";
+            this.button_menu.Size = new System.Drawing.Size(29, 28);
+            this.button_menu.TabIndex = 27;
+            this.button_menu.Text = "\u22EF";
+            this.button_menu.UseVisualStyleBackColor = false;
+            this.button_menu.Click += new System.EventHandler(this.button_menu_Click);
+            // 
+            // menu
+            // 
+            this.menu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.menu_export,
+            this.menu_import});
+            this.menu.Name = "menu";
+            this.menu.Size = new System.Drawing.Size(181, 48);
+            // 
+            // menu_export
+            // 
+            this.menu_export.Name = "menu_export";
+            this.menu_export.Size = new System.Drawing.Size(180, 22);
+            this.menu_export.Text = "Export backup...";
+            this.menu_export.Click += new System.EventHandler(this.menu_export_Click);
+            // 
+            // menu_import
+            // 
+            this.menu_import.Name = "menu_import";
+            this.menu_import.Size = new System.Drawing.Size(180, 22);
+            this.menu_import.Text = "Import backup...";
+            this.menu_import.Click += new System.EventHandler(this.menu_import_Click);
+            // 
             // Main
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
             this.ClientSize = new System.Drawing.Size(326, 387);
+            this.Controls.Add(this.button_menu);
             this.Controls.Add(this.button_execute);
             this.Controls.Add(this.process);
             this.Controls.Add(this.label_process);
@@ -405,6 +448,7 @@ namespace SAPConnector
             this.Load += new System.EventHandler(this.Form_Main_Load);
             ((System.ComponentModel.ISupportInitialize)(this.instance)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.client)).EndInit();
+            this.menu.ResumeLayout(false);
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -439,6 +483,10 @@ namespace SAPConnector
         private System.Windows.Forms.Label label_process;
         private System.Windows.Forms.TextBox process;
         private System.Windows.Forms.Button button_execute;
+        private System.Windows.Forms.Button button_menu;
+        private System.Windows.Forms.ContextMenuStrip menu;
+        private System.Windows.Forms.ToolStripMenuItem menu_export;
+        private System.Windows.Forms.ToolStripMenuItem menu_import;
     }
 }
 

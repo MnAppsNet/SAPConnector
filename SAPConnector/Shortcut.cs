@@ -20,42 +20,44 @@ namespace SAPConnector
             string executable_path = System.IO.Path.Combine(app_data, Config.APP_FOLDER, EXECUTABLE_FILE);
             string icon_path = System.IO.Path.Combine(app_data, Config.APP_FOLDER, ICON_FILE);
             string shortcut_path = "";
-            System.Windows.Forms.SaveFileDialog save_file_dialog = new System.Windows.Forms.SaveFileDialog();
-            save_file_dialog.Title = "Choose where do you want to save the connection shortcut";
-            save_file_dialog.Filter = "*.lnk|*.lnk";
-            if (save_file_dialog.ShowDialog() != System.Windows.Forms.DialogResult.OK || 
-                save_file_dialog.FileName == "")
-                return; //User canceled the process...
-            shortcut_path = save_file_dialog.FileName;
-
-            WshShell shell = new WshShell();
-            IWshShortcut shortcut = (IWshShortcut)shell.CreateShortcut(shortcut_path);
-            shortcut.Description = $"SAPConnector - {description}";
-            shortcut.IconLocation = icon_path;
-            shortcut.TargetPath = executable_path;
-            shortcut.Arguments = guid;
-            shortcut.Save();
-
-            string script = @"
-                $WshShell = New-Object -comObject WScript.Shell
-                $Shortcut = $WshShell.CreateShortcut('" + shortcut_path + @"')
-                $Shortcut.TargetPath = '" + executable_path + @"'
-                $Shortcut.Arguments = '" + guid + @"'
-                $Shortcut.IconLocation = '" + icon_path + @"'
-                $Shortcut.Save()";
-
-            var startInfo = new System.Diagnostics.ProcessStartInfo
+            using (System.Windows.Forms.SaveFileDialog save_file_dialog = new System.Windows.Forms.SaveFileDialog())
             {
-                FileName = "powershell.exe",
-                Arguments = $"-ExecutionPolicy Bypass -Command \"{script}\"",
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-
-            using (var process = System.Diagnostics.Process.Start(startInfo))
-            {
-                process.WaitForExit();
+                save_file_dialog.Title = "Choose where do you want to save the connection shortcut";
+                save_file_dialog.Filter = "*.lnk|*.lnk";
+                save_file_dialog.DefaultExt = "lnk";
+                save_file_dialog.InitialDirectory = System.Environment.GetFolderPath(System.Environment.SpecialFolder.DesktopDirectory);
+                save_file_dialog.FileName = sanitizeFileName(description);
+                if (save_file_dialog.ShowDialog() != System.Windows.Forms.DialogResult.OK ||
+                    save_file_dialog.FileName == "")
+                    return; //User canceled the process...
+                shortcut_path = save_file_dialog.FileName;
             }
+
+            try
+            {
+                WshShell shell = new WshShell();
+                IWshShortcut shortcut = (IWshShortcut)shell.CreateShortcut(shortcut_path);
+                shortcut.Description = $"SAPConnector - {description}";
+                shortcut.IconLocation = icon_path;
+                shortcut.TargetPath = executable_path;
+                shortcut.WorkingDirectory = System.IO.Path.GetDirectoryName(executable_path);
+                shortcut.Arguments = guid;
+                shortcut.Save();
+            }
+            catch (Exception e)
+            {
+                System.Windows.Forms.MessageBox.Show(
+                       "Failed to create the shortcut:\n" + e.Message,
+                       "Error",
+                       System.Windows.Forms.MessageBoxButtons.OK,
+                       System.Windows.Forms.MessageBoxIcon.Error);
+            }
+        }
+        private static string sanitizeFileName(string name)
+        {
+            foreach (char c in System.IO.Path.GetInvalidFileNameChars())
+                name = name.Replace(c, '_');
+            return name.Trim() == "" ? "SAP Connection" : name.Trim();
         }
         private static bool exportIcon()
         {
@@ -93,6 +95,11 @@ namespace SAPConnector
                 string current_executable = System.Reflection.Assembly.GetExecutingAssembly().Location;
                 string app_data = System.Environment.GetFolderPath(Config.APP_DATA_PATH);
                 string executable_path = System.IO.Path.Combine(app_data, Config.APP_FOLDER, EXECUTABLE_FILE);
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(executable_path));
+                //Running the copy in app data itself: it cannot (and does not need to) be replaced
+                if (string.Equals(System.IO.Path.GetFullPath(current_executable), System.IO.Path.GetFullPath(executable_path),
+                                  StringComparison.OrdinalIgnoreCase))
+                    return true;
                 if (System.IO.File.Exists(executable_path))
                     System.IO.File.Delete(executable_path);
                 System.IO.File.Copy(current_executable, executable_path);
